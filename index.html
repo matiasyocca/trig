@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>trig</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 4.5 20.5 19h-17Z' stroke='%23e8ecef' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='4.5' r='2.6' fill='%23ff8559'/%3E%3Ccircle cx='3.5' cy='19' r='2.4' fill='%235d80a8'/%3E%3Ccircle cx='20.5' cy='19' r='2.4' fill='%23e3cf78'/%3E%3C/svg%3E" />
+</head>
+<body class="empty">
+  <aside id="sidebar">
+    <button class="handle" id="sheet-handle" aria-label="Expand list" aria-expanded="false"><span></span></button>
+    <header class="brand">
+      <div class="wordmark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5 20.5 19h-17Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="2.3" fill="#ff8559"/><circle cx="3.5" cy="19" r="2.1" fill="#5d80a8"/><circle cx="20.5" cy="19" r="2.1" fill="#e3cf78"/></svg>
+        <span>trig</span>
+      </div>
+      <button class="ghost" data-action="add-files">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        Add captures
+      </button>
+    </header>
+
+    <div class="scroll">
+      <section class="summary">
+        <div class="when" id="when"></div>
+        <div class="total"><b id="total">0</b><span id="total-label">networks</span></div>
+        <div class="figures" id="figures"></div>
+      </section>
+
+      <section>
+        <div class="label">Security <button class="link" id="sec-all" hidden>Show all</button></div>
+        <div class="split" id="split" aria-hidden="true"></div>
+        <div class="legend" id="secs"></div>
+      </section>
+
+      <section id="types-section" class="filter-section" hidden>
+        <div class="label">Type <button class="link" id="types-all" hidden>Show all</button></div>
+        <div class="legend plain" id="types"></div>
+      </section>
+
+      <section class="filter-section">
+        <div class="label">Drives
+          <span class="label-actions">
+            <button class="link" id="drives-all" hidden>Show all</button>
+            <button class="switch" id="route" role="switch" aria-checked="true">Route<i></i></button>
+          </span>
+        </div>
+        <div id="drives"></div>
+      </section>
+
+      <section class="networks">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search SSID or MAC" aria-label="Search networks" autocomplete="off" spellcheck="false" />
+          <kbd>/</kbd>
+          <button class="filters-btn" id="filters-btn" aria-label="Filters: security, drives, route" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+          </button>
+        </div>
+        <div class="label listhead">
+          <span id="count">Networks</span>
+          <select id="sort" aria-label="Sort networks">
+            <option value="rssi">Strongest first</option>
+            <option value="name">Name</option>
+            <option value="time">First seen</option>
+            <option value="seen">Most seen</option>
+          </select>
+        </div>
+      </section>
+      <div id="list"></div>
+    </div>
+
+    <div class="manage" id="manage" hidden>
+      <div class="label"><span id="captures-label">Captures</span>
+        <span class="label-actions"><button class="link" data-action="add-files">Add files</button><button class="link" data-action="add-folder">Add folder</button></span>
+      </div>
+      <div id="captures" class="captures"></div>
+      <button class="link clear" data-action="clear">Remove all from this browser</button>
+      <p class="fine">Times are in your timezone (CSV times are read as UTC). Each network sits where its signal was strongest;
+        dashed lines bridge gaps between captures.</p>
+    </div>
+    <footer>
+      <span id="storage"></span>
+      <button class="link" id="manage-toggle" aria-expanded="false" aria-controls="manage">Manage</button>
+    </footer>
+  </aside>
+
+  <main id="map"></main>
+
+  <div class="welcome" id="welcome">
+    <div class="wordmark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4.5 20.5 19h-17Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="4.5" r="2.3" fill="#ff8559"/><circle cx="3.5" cy="19" r="2.1" fill="#5d80a8"/><circle cx="20.5" cy="19" r="2.1" fill="#e3cf78"/></svg>
+      <span>trig</span>
+    </div>
+    <div class="welcome-body">
+      <section class="drop-card">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        <h1>Drop your wardriving captures</h1>
+        <p>WiGLE CSV files from Bruce, the WiGLE app or any logger that writes the format.
+          Plain or <code>.gz</code>, one file or a whole folder.</p>
+        <div class="buttons">
+          <button class="btn primary" data-action="add-files">Choose files</button>
+          <button class="btn" data-action="add-folder">Choose folder</button>
+        </div>
+      </section>
+      <p class="fine">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+        Parsed and kept in this browser. Nothing is uploaded.
+      </p>
+    </div>
+  </div>
+
+  <div class="drop-overlay" id="drop-overlay"><div>Drop to add captures</div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

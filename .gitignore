@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+# real captures contain precise locations: keep them out of the repo
+logs/
+*.wiglecsv
