@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run typecheck && vite build",
     "preview": "vite build && vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p src/sw",
+    "test": "vitest run",
+    "icons": "node scripts/icons.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -17,7 +18,9 @@
     "leaflet.markercluster": "^2.0.0"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/leaflet": "^1.9.23",
+    "@types/node": "^24.19.4",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

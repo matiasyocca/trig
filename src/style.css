@@ -26,8 +26,10 @@ code { font: 12px var(--mono); }
   outline: 2px solid var(--text); outline-offset: 2px; border-radius: 4px; }
 
 /* ---------- sidebar ---------- */
+/* env(safe-area-inset-*): installed on iOS the page runs under the status bar (black-translucent), and landscape
+   phones have a notch on one side. All insets are 0 in a desktop browser. */
 aside { height: 100%; min-height: 0; overflow: hidden; display: flex; flex-direction: column; background: var(--panel);
-  border-right: 1px solid var(--line); }
+  border-right: 1px solid var(--line); padding: env(safe-area-inset-top) 0 0 env(safe-area-inset-left); }
 .handle { display: none; }
 .brand { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 0; }
 .ghost { all: unset; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px;
@@ -135,14 +137,18 @@ section { padding: 26px 20px 0; }
 .clear:hover { color: var(--danger); }
 .manage .fine { margin: 12px 0 0; color: var(--faint); font-size: 11.5px; line-height: 1.5; }
 
-aside > footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 48px;
-  padding: 0 20px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
-aside > footer .link { text-decoration: underline; text-decoration-color: var(--line-3); text-underline-offset: 3px; }
+aside > footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: calc(48px + env(safe-area-inset-bottom)); padding: 0 20px env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+aside > footer .link, .welcome .fine .link, .toast .link { text-decoration: underline; text-decoration-color: var(--line-3);
+  text-underline-offset: 3px; }
+.footer-actions { flex: none; display: flex; align-items: center; gap: 14px; }
+#storage { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 
 /* ---------- first run, drop overlay, toast ---------- */
 .welcome { display: none; position: fixed; inset: 0; z-index: 1000; flex-direction: column; background: rgba(11, 14, 17, .62); }
 body.empty .welcome { display: flex; }
-.welcome > .wordmark { padding: 24px 28px; }
+.welcome > .wordmark { padding: calc(24px + env(safe-area-inset-top)) 28px 24px calc(28px + env(safe-area-inset-left)); }
 .welcome-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 24px 20px 96px; }
 .drop-card { width: 100%; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 48px 40px 40px;
   border: 1px dashed var(--line-3); border-radius: 18px; background: rgba(17, 21, 25, .88); backdrop-filter: blur(10px); text-align: center; }
@@ -158,26 +164,28 @@ body.empty .welcome { display: flex; }
 .btn.primary:hover { background: #fff; }
 .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
 .welcome .fine { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: 13px; }
+.welcome .fine .link { margin-left: 4px; color: var(--text); }
 
 .drop-overlay { position: fixed; inset: 10px; z-index: 2000; display: none; place-items: center; pointer-events: none;
   background: rgba(11, 14, 17, .75); border: 1.5px dashed var(--muted); border-radius: 16px; }
 .drop-overlay.on { display: grid; }
 .drop-overlay div { padding: 14px 22px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--panel); font-size: 18px; font-weight: 600; }
 
-.toast { position: fixed; left: 50%; bottom: 24px; z-index: 2100; max-width: min(560px, calc(100vw - 32px)); padding: 10px 14px;
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 2100; max-width: min(560px, calc(100vw - 32px)); padding: 10px 14px;
   border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
   line-height: 1.5; opacity: 0; pointer-events: none; transform: translate(-50%, 12px); transition: opacity .18s, transform .18s; }
 .toast.on { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
 .toast code { color: var(--muted); }
+.toast .link { margin-left: 6px; color: var(--text); font-weight: 600; }
 
 /* ---------- map ---------- */
 .dark-tiles { filter: invert(1) grayscale(1) brightness(1.35) contrast(.8); }
-.tile-notice { display: none; position: absolute; top: 16px; left: 50%; z-index: 1000; max-width: 80%; padding: 8px 12px;
+.tile-notice { display: none; position: absolute; top: calc(16px + env(safe-area-inset-top)); left: 50%; z-index: 1000; max-width: 80%; padding: 8px 12px;
   transform: translateX(-50%); border: 1px solid var(--danger); border-radius: 8px; background: var(--panel); color: var(--text); }
 .leaflet-container { font: inherit; background: #111418; }
-.leaflet-top .leaflet-control { margin-top: 16px; }
-.leaflet-right .leaflet-control { margin-right: 16px; }
-.leaflet-bottom .leaflet-control { margin-bottom: 16px; }
+.leaflet-top .leaflet-control { margin-top: calc(16px + env(safe-area-inset-top)); }
+.leaflet-right .leaflet-control { margin-right: calc(16px + env(safe-area-inset-right)); }
+.leaflet-bottom .leaflet-control { margin-bottom: calc(16px + env(safe-area-inset-bottom)); }
 .leaflet-left .leaflet-control { margin-left: 16px; }
 .leaflet-bottom.leaflet-right .leaflet-control-attribution { margin: 0; }
 
@@ -238,7 +246,7 @@ body.empty .basemaps, body.empty .nav { display: none; }
   #map { position: fixed !important; inset: 0; height: auto; }
   aside { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1050; height: var(--sheet); border: 0;
     border-top: 1px solid var(--line-2); border-radius: 20px 20px 0 0; box-shadow: 0 -12px 32px rgba(0, 0, 0, .45);
-    transition: height .2s ease; }
+    transition: height .2s ease; padding: 0; }
   body.sheet-open { --sheet: 88dvh; }
   .handle { all: unset; flex: none; display: flex; align-items: center; justify-content: center; height: 28px; cursor: pointer; }
   .handle span { width: 36px; height: 4px; border-radius: 2px; background: var(--line-3); }
@@ -268,7 +276,9 @@ body.empty .basemaps, body.empty .nav { display: none; }
   .cap-x { opacity: 1; }
 
   .leaflet-top .leaflet-control { margin-top: calc(12px + env(safe-area-inset-top)); }
-  .leaflet-right .leaflet-control { margin-right: 12px; }
+  .leaflet-right .leaflet-control { margin-right: calc(12px + env(safe-area-inset-right)); }
+  .leaflet-bottom .leaflet-control { margin-bottom: 16px; } /* above the sheet, which takes the bottom inset */
+  .tile-notice { top: calc(72px + env(safe-area-inset-top)); } /* below the floating search bar */
   .leaflet-left .leaflet-control { margin-left: 12px; }
   .leaflet-bottom { bottom: var(--sheet); transition: bottom .2s ease; }
   body.empty .leaflet-bottom { bottom: 0; }
@@ -282,6 +292,6 @@ body.empty .basemaps, body.empty .nav { display: none; }
   .basemaps.open .seg { display: flex; }
   .basemaps .seg button { height: 44px; padding: 0 16px; }
 
-  .welcome > .wordmark { padding: 20px; }
+  .welcome > .wordmark { padding: calc(20px + env(safe-area-inset-top)) 20px 20px; }
   .drop-card { padding: 36px 24px 28px; }
 }
