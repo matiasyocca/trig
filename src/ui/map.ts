@@ -12,17 +12,19 @@ export type Basemap = (typeof BASEMAPS)[number];
 
 // Esri tiles need no API key and no Referer. OSM and CARTO refuse some requests (403 /
 // "API key required") depending on how the page is served, so they're avoided here.
+// Requested with CORS (Esri allows any origin) so the service worker can keep them for offline use: it can't
+// store the opaque responses of plain <img> requests.
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 const STREET_ATTR = 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS User Community';
 function tileLayer(name: Basemap): L.TileLayer {
   switch (name) {
     case 'Dark':
-      return L.tileLayer(`${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution: STREET_ATTR, className: 'dark-tiles' });
+      return L.tileLayer(`${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution: STREET_ATTR, className: 'dark-tiles', crossOrigin: true });
     case 'Streets':
-      return L.tileLayer(`${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution: STREET_ATTR });
+      return L.tileLayer(`${ESRI}/World_Street_Map/MapServer/tile/{z}/{y}/{x}`, { maxZoom: 19, attribution: STREET_ATTR, crossOrigin: true });
     case 'Satellite':
       return L.tileLayer(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`,
-        { maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics' });
+        { maxZoom: 19, maxNativeZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics', crossOrigin: true });
   }
 }
 
@@ -159,6 +161,11 @@ export class MapView {
     });
     // markercluster 2 ships typings for Leaflet 2; at runtime it supports the Leaflet 1.9 used here
     this.map.addLayer(this.cluster as unknown as L.Layer);
+    // Back online: fetch the tiles that failed while offline.
+    window.addEventListener('online', () => {
+      this.notice.style.display = 'none';
+      this.base?.redraw();
+    });
   }
 
   setBasemap(name: Basemap): void {
@@ -167,9 +174,13 @@ export class MapView {
     const layer = tileLayer(name);
     let ok = 0, failed = 0;
     this.notice.style.display = 'none';
-    layer.on('tileload', () => { ok++; this.notice.style.display = 'none'; });
+    // Offline, cached tiles load next to missing ones: keep the notice until the connection is back.
+    layer.on('tileload', () => { ok++; if (navigator.onLine) this.notice.style.display = 'none'; });
     layer.on('tileerror', () => {
-      if (++failed >= 4 && !ok) {
+      if (!navigator.onLine) {
+        this.notice.textContent = "Offline: only map areas you've viewed before are shown.";
+        this.notice.style.display = 'block';
+      } else if (++failed >= 4 && !ok) {
         this.notice.textContent = `${name} map tiles aren't loading (blocked or offline). Try another basemap.`;
         this.notice.style.display = 'block';
       }

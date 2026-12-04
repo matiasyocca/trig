@@ -172,7 +172,7 @@ export class Sidebar {
   private renderCaptures(captures: CaptureInfo[]): void {
     const total = captures.reduce((s, c) => s + c.size, 0);
     this.el.capLabel.textContent = `Captures · ${captures.length}`;
-    this.el.storage.textContent = `${plural(captures.length, 'capture')} · ${bytes(total)}, in this browser`;
+    this.el.storage.textContent = this.el.storage.title = `${plural(captures.length, 'capture')} · ${bytes(total)}, in this browser`;
     const sorted = [...captures].sort((a, b) => (a.capture?.start ?? Infinity) - (b.capture?.start ?? Infinity) || a.name.localeCompare(b.name));
     this.el.captures.innerHTML = sorted.map((c) => {
       const cap = c.capture;

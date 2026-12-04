@@ -4,6 +4,15 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>trig</title>
+  <meta name="description" content="Map WiGLE wardriving captures. Everything is parsed and kept on this device." />
+  <meta name="theme-color" content="#0b0e11" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="trig" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <!-- The map runs under the status bar, as in a browser tab; style.css keeps controls out of the safe-area insets -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M12 4.5 20.5 19h-17Z' stroke='%23e8ecef' stroke-width='1.8' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='4.5' r='2.6' fill='%23ff8559'/%3E%3Ccircle cx='3.5' cy='19' r='2.4' fill='%235d80a8'/%3E%3Ccircle cx='20.5' cy='19' r='2.4' fill='%23e3cf78'/%3E%3C/svg%3E" />
 </head>
 <body class="empty">
@@ -81,7 +90,10 @@
     </div>
     <footer>
       <span id="storage"></span>
-      <button class="link" id="manage-toggle" aria-expanded="false" aria-controls="manage">Manage</button>
+      <span class="footer-actions">
+        <button class="link" data-action="install" hidden>Install</button>
+        <button class="link" id="manage-toggle" aria-expanded="false" aria-controls="manage">Manage</button>
+      </span>
     </footer>
   </aside>
 
@@ -106,6 +118,7 @@
       <p class="fine">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
         Parsed and kept in this browser. Nothing is uploaded.
+        <button class="link" data-action="install" hidden>Install app</button>
       </p>
     </div>
   </div>

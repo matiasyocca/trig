@@ -4,6 +4,7 @@ import { analyze, type Analysis } from './core/analyze';
 import type { Capture } from './core/types';
 import { parseWigleCsv } from './core/wigle';
 import { importFiles, type ImportReport } from './import/files';
+import { applyUpdate, install, persistStorage, receiveFiles, setupPwa } from './pwa';
 import { IndexedDbStore } from './storage/indexeddb';
 import type { CaptureStore, StoredFile } from './storage/types';
 import { setupFileInput, toast } from './ui/drop';
@@ -12,6 +13,8 @@ import { BASEMAPS, MapView, type Basemap } from './ui/map';
 import { Sidebar, type CaptureInfo } from './ui/sidebar';
 // Last, so it overrides leaflet.css (imported by ./ui/map)
 import './style.css';
+
+setupPwa();
 
 const store: CaptureStore = new IndexedDbStore();
 const mapView = new MapView(document.getElementById('map')!);
@@ -41,11 +44,13 @@ mapView.bottomInset = () =>
     ? Math.round(window.innerHeight * (document.body.classList.contains('sheet-open') ? 0.88 : 0.46))
     : 0;
 
+// Prefixed: on GitHub Pages, localStorage is shared with the account's other sites.
+const BASEMAP_KEY = 'trig:basemap';
 function setBasemap(name: Basemap) {
   mapView.setBasemap(name);
-  localStorage.setItem('basemap', name);
+  localStorage.setItem(BASEMAP_KEY, name);
 }
-const savedBase = localStorage.getItem('basemap') as Basemap | null;
+const savedBase = localStorage.getItem(BASEMAP_KEY) as Basemap | null;
 setBasemap(savedBase && BASEMAPS.includes(savedBase) ? savedBase : 'Dark');
 
 // Parse results cached per file id (content hash): stored files are parsed once per page load.
@@ -103,7 +108,10 @@ async function addFiles(files: File[]) {
   try {
     const report = await importFiles(files, store, new Set(captures.map((c) => c.id)));
     for (const c of report.added) parsed.set(c.id, c);
-    if (report.added.length) await reload(true);
+    if (report.added.length) {
+      persistStorage();
+      await reload(true);
+    }
     toast(summary(report));
   } catch (err) {
     toast(`Couldn't add files: ${esc((err as Error).message)}`);
@@ -129,6 +137,8 @@ document.addEventListener('click', (e) => {
   if (action === 'add-files') input.pickFiles();
   else if (action === 'add-folder') input.pickFolder();
   else if (action === 'clear') clearAll();
+  else if (action === 'install') install();
+  else if (action === 'update') applyUpdate();
   const copy = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]');
   if (copy) {
     copyText(copy.dataset.copy!).then(() => 'ok', () => 'fail').then((cls) => {
@@ -158,4 +168,7 @@ async function copyText(text: string): Promise<void> {
   if (!ok) throw new Error('copy failed');
 }
 
-reload(true).catch((err) => toast(`Couldn't open browser storage: ${esc((err as Error).message)}`, 0));
+reload(true).then(
+  () => receiveFiles(addFiles),
+  (err) => toast(`Couldn't open browser storage: ${esc((err as Error).message)}`, 0),
+);
